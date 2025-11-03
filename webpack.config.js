@@ -6,6 +6,108 @@ import * as Repack from '@callstack/repack';
 const dirname = Repack.getDirname(import.meta.url);
 const { resolve } = createRequire(import.meta.url);
 
+const getSharedDependencies = ({
+  eager = true,
+  isImport = undefined,
+}) => ({
+  react: {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react/': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native/': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native-biometrics': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native-mmkv': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native-safe-area-context': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native-screens': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-native-svg': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  '@react-navigation/native': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  '@react-navigation/native-stack': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  '@reduxjs/toolkit': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'react-redux': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  redux: {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'redux-thunk': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+  'node-forge': {
+    eager: eager,
+    singleton: true,
+    requiredVersion: false,
+    import: isImport,
+  },
+})
+
 /**
  * More documentation, installation, usage, motivation and differences with Metro is available at:
  * https://github.com/callstack/repack/blob/main/README.md
@@ -25,7 +127,7 @@ export default (env) => {
   const {
     mode = 'development',
     context = dirname,
-    entry = './index.js',
+    entry = './index.ts',
     platform = process.env.PLATFORM,
     minimize = mode === 'production',
     devServer = undefined,
@@ -48,10 +150,10 @@ export default (env) => {
    * to check its value to avoid accessing undefined value,
    * otherwise an error might occur.
    */
-  // if (devServer) {
-  //   devServer.hmr = false;
-  // }
-
+  if (devServer) {
+    devServer.hmr = false;
+  }
+  console.log('devServer: ', devServer);
   /**
    * Depending on your Babel configuration you might want to keep it.
    * If you don't use `env` in your Babel config, you can remove it.
@@ -95,9 +197,9 @@ export default (env) => {
        * dependency. You might need it when using workspaces/monorepos or unconventional project
        * structure. For simple/typical project you won't need it.
        */
-      // alias: {
-      //   'react-native': reactNativePath,
-      // },
+      alias: {
+        'react-native': reactNativePath,
+      },
     },
     /**
      * Configures output.
@@ -152,6 +254,7 @@ export default (env) => {
         {
           test: /\.[cm]?[jt]sx?$/,
           include: [
+            /node_modules(.*[/\\])+react-freeze/,
             /node_modules(.*[/\\])+react-native/,
             /node_modules(.*[/\\])+@react-native/,
             /node_modules(.*[/\\])+@react-navigation/,
@@ -161,6 +264,13 @@ export default (env) => {
             /node_modules(.*[/\\])+metro/,
             /node_modules(.*[/\\])+abort-controller/,
             /node_modules(.*[/\\])+@callstack[/\\]repack/,
+
+            /node_modules(.*[/\\])+immer/,
+            /node_modules(.*[/\\])+redux/,
+            /node_modules(.*[/\\])+react-redux/,
+            /node_modules(.*[/\\])+@reduxjs(.*[/\\])+toolkit/,
+            /node_modules(.*[/\\])+redux-thunk/,
+            /node_modules(.*[/\\])+reselect/,
           ],
           use: 'babel-loader',
         },
@@ -232,6 +342,10 @@ export default (env) => {
           sourceMapFilename,
           assetsPath,
         },
+      }),
+      new Repack.plugins.ModuleFederationPlugin({
+        name: 'host',
+        shared: getSharedDependencies({ eager: true }),
       }),
     ],
   };
